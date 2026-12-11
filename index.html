@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c2c">
+  <title>MedTrack | رفيقك في كلية الطب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="auth-screen" class="auth-screen">
+    <section class="auth-card">
+      <div class="brand-mark">M</div>
+      <p class="eyebrow">YOUR MEDICAL STUDY COMPANION</p>
+      <h1>MedTrack</h1>
+      <p class="muted">نظّم دراستك الطبية، وتابع تقدمك خطوة بخطوة.</p>
+      <div class="field">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" placeholder="6 أحرف على الأقل" autocomplete="current-password">
+      </div>
+      <div class="auth-actions">
+        <button id="login-btn" class="btn primary">تسجيل الدخول</button>
+        <button id="signup-btn" class="btn secondary">إنشاء حساب</button>
+      </div>
+      <button id="demo-btn" class="text-btn">استكشف نسخة تجريبية بدون حساب</button>
+      <p id="auth-message" class="message" aria-live="polite"></p>
+      <p class="tiny muted">يلزم إعداد مشروع Supabase لتفعيل الحسابات والحفظ السحابي.</p>
+    </section>
+  </div>
+
+  <div id="app" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand"><span class="brand-mark small">M</span><div><b>MedTrack</b><small>Study smarter</small></div></div>
+      <div class="profile-mini"><div class="avatar" id="avatar">ط</div><div><b id="student-name">الطالب</b><small>مساحة الدراسة الشخصية</small></div></div>
+      <nav class="nav">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span> الرئيسية</button>
+        <button class="nav-link" data-page="subjects"><span>▤</span> المواد والمحاضرات</button>
+        <button class="nav-link" data-page="schedule"><span>▦</span> الجدول الدراسي</button>
+        <button class="nav-link" data-page="backlog"><span>◷</span> التراكمات</button>
+        <button class="nav-link" data-page="tasks"><span>✓</span> مهام المذاكرة</button>
+        <button class="nav-link" data-page="exams"><span>⚑</span> الامتحانات</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-link" id="settings-btn"><span>⚙</span> الإعدادات</button>
+        <button class="nav-link" id="logout-btn"><span>↪</span> تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menu-btn" class="icon-btn" aria-label="القائمة">☰</button>
+        <div><span class="eyebrow">MEDICAL STUDENT WORKSPACE</span><h2 id="page-title">لوحة التحكم</h2></div>
+        <div class="top-actions"><span class="today" id="today-label"></span><div class="avatar">ط</div></div>
+      </header>
+
+      <section id="dashboard-page" class="page">
+        <div class="welcome">
+          <div><p class="eyebrow">مساحتك الدراسية</p><h1>أهلاً بيك، <span id="welcome-name">طالب</span> 👋</h1><p>خلّينا نخلي يومك أوضح وإنجازك أسهل.</p></div>
+          <div class="welcome-icon">✚</div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon blue">▤</span><p>المواد المسجلة</p><strong id="stat-subjects">0</strong><small>في خطتك الدراسية</small></article>
+          <article class="stat-card"><span class="stat-icon orange">◷</span><p>المهام المفتوحة</p><strong id="stat-tasks">0</strong><small>تحتاج إلى إنجاز</small></article>
+          <article class="stat-card"><span class="stat-icon green">✓</span><p>المهام المكتملة</p><strong id="stat-done">0</strong><small>إنجازاتك المسجلة</small></article>
+          <article class="stat-card"><span class="stat-icon purple">⚑</span><p>الامتحانات القادمة</p><strong id="stat-exams">0</strong><small>مواعيد مسجلة</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>مهامك القادمة</h3><p>ابدأ بالأهم، وأنجز خطوة كل مرة.</p></div><button class="small-btn" data-go="tasks">كل المهام ←</button></div>
+            <div id="dashboard-tasks" class="item-list empty">لا توجد مهام بعد. أضف أول مهمة من قسم مهام المذاكرة.</div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h3>ملخص التقدم</h3><p>نسبة إنجاز المهام المسجلة</p></div></div>
+            <div class="progress-wrap"><div class="progress-ring" id="progress-ring"><span id="progress-value">0%</span></div><div><b id="progress-caption">بداية موفقة!</b><p class="muted">كل مهمة تنجزها تقرّبك من هدفك.</p></div></div>
+          </article>
+        </div>
+        <article class="panel quick-panel"><div><h3>ابدأ بتنظيم دراستك</h3><p>أضف المواد والمحاضرات ومواعيد السكاشن عشان تبني خطتك.</p></div><button class="btn primary" data-go="subjects">إضافة مادة جديدة</button></article>
+      </section>
+
+      <section id="subjects-page" class="page hidden">
+        <div class="page-intro"><div><h1>المواد والمحاضرات</h1><p>سجّل موادك، ثم أضف محاضرات كل مادة وحالة مذاكرتها.</p></div><button class="btn primary" id="add-subject-open">＋ إضافة مادة</button></div>
+        <div id="subjects-list" class="cards-grid"></div>
+      </section>
+
+      <section id="schedule-page" class="page hidden">
+        <div class="page-intro"><div><h1>الجدول الدراسي</h1><p>نظّم المحاضرات والسكاشن والعملي في مكان واحد.</p></div><button class="btn primary" id="add-event-open">＋ إضافة موعد</button></div>
+        <div class="panel"><div id="schedule-list" class="item-list empty">لا توجد مواعيد مسجلة حتى الآن.</div></div>
+      </section>
+
+      <section id="backlog-page" class="page hidden">
+        <div class="page-intro"><div><h1>متابعة التراكمات</h1><p>تابع ما لم تبدأه وما يحتاج إلى مراجعة.</p></div><button class="btn primary" data-go="subjects">إدارة المحاضرات</button></div>
+        <div class="stats-grid compact"><article class="stat-card"><p>لم تبدأ</p><strong id="backlog-new">0</strong></article><article class="stat-card"><p>قيد المذاكرة</p><strong id="backlog-progress">0</strong></article><article class="stat-card"><p>تحتاج مراجعة</p><strong id="backlog-review">0</strong></article><article class="stat-card"><p>مكتملة</p><strong id="backlog-done">0</strong></article></div>
+        <div id="backlog-list" class="panel item-list empty">أضف محاضراتك أولاً لتظهر هنا.</div>
+      </section>
+
+      <section id="tasks-page" class="page hidden">
+        <div class="page-intro"><div><h1>مهام المذاكرة</h1><p>حوّل أهدافك اليومية إلى خطوات واضحة.</p></div><button class="btn primary" id="add-task-open">＋ إضافة مهمة</button></div>
+        <div id="tasks-list" class="panel item-list empty">لا توجد مهام بعد.</div>
+      </section>
+
+      <section id="exams-page" class="page hidden">
+        <div class="page-intro"><div><h1>الامتحانات</h1><p>سجّل مواعيد امتحاناتك واستعد لها مبكراً.</p></div><button class="btn primary" id="add-exam-open">＋ إضافة امتحان</button></div>
+        <div id="exams-list" class="cards-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="form-dialog" class="modal">
+    <form id="modal-form" method="dialog">
+      <div class="modal-head"><h3 id="modal-title">إضافة عنصر</h3><button type="button" class="icon-btn" id="modal-close">✕</button></div>
+      <div id="modal-fields"></div>
+      <p id="modal-error" class="message"></p>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="modal-cancel">إلغاء</button><button type="submit" class="btn primary">حفظ</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
